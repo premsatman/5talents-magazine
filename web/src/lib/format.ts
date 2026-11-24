@@ -1,14 +1,27 @@
+/**
+ * Reader-facing date formatting.
+ *
+ * Dates render in IST, not UTC. 5Talents is edited from Hyderabad for readers
+ * who are mostly in India, and publishedAt is stored as UTC - so a piece that
+ * goes out between midnight and 05:30 IST is a UTC day behind, and used to
+ * display with yesterday's date on it. src/lib/weekly.ts was already on
+ * Asia/Kolkata; this brings the article and month formatters into line with it.
+ *
+ * WatchIt.tsx deliberately stays on UTC: its release dates are date-only
+ * strings written as `T00:00:00Z`, and converting those to IST would shift
+ * every one of them back a day.
+ */
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
-  timeZone: 'UTC',
+  timeZone: 'Asia/Kolkata',
 })
 
 const monthFormatter = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
   year: 'numeric',
-  timeZone: 'UTC',
+  timeZone: 'Asia/Kolkata',
 })
 
 export function formatDate(value?: string | null): string {
