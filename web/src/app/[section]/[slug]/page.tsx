@@ -438,7 +438,7 @@ export default async function ArticlePage(props: Props) {
       <CompactHeader />
 
       <main>
-        <ArticleHero article={article} />
+        <ArticleHero article={article} noImage={reference} />
 
         <div className="piece-layout">
           {/* Caption, section, deck, byline, share and provenance all live in
@@ -446,7 +446,7 @@ export default async function ArticlePage(props: Props) {
               On a phone this block is ordered above the article rather than
               below it - see .piece-layout in globals.css. */}
           <div className="piece-meta">
-            <ArticleMeta article={article}>
+            <ArticleMeta article={article} noImage={reference}>
               {/* ISSN India detailed information document s7: publication name,
                   volume, issue, month and year on the first page of every
                   article. On a phone this rail sits above the body, so it is
@@ -507,7 +507,13 @@ export default async function ArticlePage(props: Props) {
                 </>
               )}
 
-              <PortableBody value={article.body} seed={slug} section={section} adsOff={adsOff} />
+              {reference ? (
+                <div className="pillar-bodywrap">
+                  <PortableBody value={article.body} seed={slug} section={section} adsOff={adsOff} />
+                </div>
+              ) : (
+                <PortableBody value={article.body} seed={slug} section={section} adsOff={adsOff} />
+              )}
               <ReadTracker slug={slug} section={section} />
               <PushSlideIn slug={slug} />
 

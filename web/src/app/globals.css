@@ -2327,3 +2327,11 @@ nav.primary.compact { border-top: 0; }
 @media (max-width: 540px) {
   .pillar-contents ol { columns: 1; }
 }
+
+/* Pillar and cluster pages: no lead photograph, so the headline needs its own
+   air at the top, and pictures inside the text are kept small. */
+.piecehero--plain { padding-top: var(--s-6); }
+.pillar-bodywrap .body figure.bodyfig { max-width: 440px; }
+@media (max-width: 700px) {
+  .pillar-bodywrap .body figure.bodyfig { max-width: 78%; }
+}

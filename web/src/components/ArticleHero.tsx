@@ -104,12 +104,15 @@ export function Byline({ article }: { article: HeroArticle }) {
 export function ArticleMeta({
   article,
   children,
+  noImage = false,
 }: {
   article: HeroArticle
   children?: React.ReactNode
+  /** Pillar and cluster pages show no lead photograph, so no caption either. */
+  noImage?: boolean
 }) {
   const wide = resolveMedia(article.hero, article.heroExternal, { width: 2400, height: 1200 })
-  const caption = wide?.caption ?? ''
+  const caption = noImage ? '' : (wide?.caption ?? '')
   const sponsored = isSponsored(article.sponsorTier)
   const coverType = clean(article.interviewMeta?.isCoverStory)
   const sectionSlug = clean(article.section?.slug)
@@ -143,7 +146,22 @@ export function ArticleMeta({
   )
 }
 
-export function ArticleHero({ article }: { article: HeroArticle }) {
+export function ArticleHero({ article, noImage = false }: { article: HeroArticle; noImage?: boolean }) {
+  /*
+   * Pillar and cluster pages carry no lead photograph (Prem, 29 November
+   * 2026): a reference page opens on its headline, and any picture sits small
+   * inside the text. heroExternal stays on the document for the share card and
+   * the structured data; it is only the on-page hero that is switched off.
+   */
+  if (noImage) {
+    return (
+      <header className="piecehero piecehero--stacked piecehero--plain">
+        <div className="col">
+          <h1>{article.title}</h1>
+        </div>
+      </header>
+    )
+  }
   // One resolver for both sources - uploaded to Sanity, or hosted on
   // Cloudinary and referenced by URL. Everything below is source-agnostic.
   const wide = resolveMedia(article.hero, article.heroExternal, { width: 2400, height: 1200 })

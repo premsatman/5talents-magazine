@@ -1108,7 +1108,7 @@ export type NAV_SECTIONS_QUERY_RESULT = Array<{
 export type HOME_HERO_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1171,7 +1171,7 @@ export type HOME_HERO_QUERY_RESULT = Array<{
 export type HOME_COMPACT_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1229,9 +1229,9 @@ export type HOME_COMPACT_QUERY_RESULT = Array<{
 export type HOME_TALENT_SEARCH_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
-  kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
+  kind: "interview";
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
   section: {
@@ -1287,7 +1287,7 @@ export type HOME_TALENT_SEARCH_QUERY_RESULT = Array<{
 export type HOME_LATEST_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1345,9 +1345,9 @@ export type HOME_LATEST_QUERY_RESULT = Array<{
 export type HOME_BRIEFS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
-  kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
+  kind: "brief";
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
   section: {
@@ -1411,7 +1411,7 @@ export type HOME_SECTIONS_QUERY_RESULT = Array<{
   articles: Array<{
     _id: string;
     title: string | null;
-    slug: string | null;
+    slug: string;
     deck: string | null;
     kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
     publishedAt: string | null;
@@ -1470,7 +1470,7 @@ export type HOME_SECTIONS_QUERY_RESULT = Array<{
 export type HOME_TAIL_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1528,7 +1528,7 @@ export type HOME_TAIL_QUERY_RESULT = Array<{
 export type FLOATING_REEL_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1586,7 +1586,7 @@ export type FLOATING_REEL_QUERY_RESULT = Array<{
 export type HOME_RAIL_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1644,7 +1644,7 @@ export type HOME_RAIL_QUERY_RESULT = Array<{
 export type HOME_SECTION_FEATURE_QUERY_RESULT = {
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1727,7 +1727,7 @@ export type HOME_ARCHIVE_STRIP_QUERY_RESULT = Array<{
 export type SEARCH_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1812,7 +1812,7 @@ export type SECTION_QUERY_RESULT = {
 export type SECTION_ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1872,7 +1872,7 @@ export type SECTION_ARTICLES_QUERY_RESULT = Array<{
 // Variable: SECTION_SLUGS_QUERY
 // Query: *[_type == "section" && defined(slug.current)]{ "slug": slug.current }
 export type SECTION_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -1880,7 +1880,7 @@ export type SECTION_SLUGS_QUERY_RESULT = Array<{
 // Query: *[_type == "section" && defined(slug.current)] | order(ordering asc){    name, "slug": slug.current, description,    "articleCount": count(*[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && section._ref == ^._id])  }
 export type SECTION_INDEX_QUERY_RESULT = Array<{
   name: string | null;
-  slug: string | null;
+  slug: string;
   description: string | null;
   articleCount: number;
 }>;
@@ -1901,7 +1901,7 @@ export type TAG_QUERY_RESULT = {
 export type TAG_ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -1957,7 +1957,7 @@ export type TAG_ARTICLES_QUERY_RESULT = Array<{
 // Variable: TAG_SLUGS_QUERY
 // Query: *[_type == "tag" && defined(slug.current)]{ "slug": slug.current }
 export type TAG_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -2006,7 +2006,7 @@ export type AUTHOR_QUERY_RESULT = {
 export type AUTHOR_ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -2062,7 +2062,7 @@ export type AUTHOR_ARTICLES_QUERY_RESULT = Array<{
 // Variable: AUTHOR_SLUGS_QUERY
 // Query: *[_type == "author" && defined(slug.current)]{ "slug": slug.current }
 export type AUTHOR_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -2071,7 +2071,7 @@ export type AUTHOR_SLUGS_QUERY_RESULT = Array<{
 export type CONTRIBUTORS_QUERY_RESULT = Array<{
   _id: string;
   name: string | null;
-  slug: string | null;
+  slug: string;
   role: string | null;
   country: string | null;
   died: string | null;
@@ -2099,7 +2099,7 @@ export type CONTRIBUTORS_QUERY_RESULT = Array<{
 export type ARTICLE_QUERY_RESULT = {
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -2523,7 +2523,7 @@ export type ARTICLE_SEO_QUERY_RESULT = {
 // Variable: ARTICLE_PATHS_QUERY
 // Query: *[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && defined(section->slug.current)]{    "slug": slug.current,    "section": section->slug.current  }
 export type ARTICLE_PATHS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
   section: string | null;
 }>;
 
@@ -2533,7 +2533,7 @@ export type ARTICLE_PATHS_QUERY_RESULT = Array<{
 export type ARTICLE_SIDEBAR_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -2591,7 +2591,7 @@ export type ARTICLE_SIDEBAR_QUERY_RESULT = Array<{
 export type ARTICLE_FALLBACK_RELATED_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
   publishedAt: string | null;
@@ -2649,9 +2649,9 @@ export type ARTICLE_FALLBACK_RELATED_QUERY_RESULT = Array<{
 export type COVER_STORIES_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
-  kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
+  kind: "interview";
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
   section: {
@@ -2703,7 +2703,7 @@ export type COVER_STORIES_QUERY_RESULT = Array<{
     subject: string | null;
     subjectBio: string | null;
     country: string | null;
-  } | null;
+  };
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -2712,9 +2712,9 @@ export type COVER_STORIES_QUERY_RESULT = Array<{
 export type TALENT_SEARCH_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
-  kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
+  kind: "interview";
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
   section: {
@@ -2766,7 +2766,7 @@ export type TALENT_SEARCH_QUERY_RESULT = Array<{
     subject: string | null;
     subjectBio: string | null;
     country: string | null;
-  } | null;
+  };
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -2895,7 +2895,7 @@ export type ONLINE_ISSUE_QUERY_RESULT = {
   articles: Array<{
     _id: string;
     title: string | null;
-    slug: string | null;
+    slug: string;
     deck: string | null;
     kind: "brief" | "essay" | "feature" | "interview" | "review" | null;
     publishedAt: string | null;
@@ -2952,7 +2952,7 @@ export type ONLINE_ISSUE_QUERY_RESULT = {
 // Variable: ONLINE_ISSUE_SLUGS_QUERY
 // Query: *[_type == "onlineIssue" && defined(slug.current)]{ "slug": slug.current }
 export type ONLINE_ISSUE_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -3048,7 +3048,7 @@ export type ARCHIVE_NEIGHBOURS_QUERY_RESULT = {
 // Variable: ARCHIVE_SLUGS_QUERY
 // Query: *[_type == "archiveIssue" && defined(slug.current)]{ "slug": slug.current }
 export type ARCHIVE_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -3083,7 +3083,7 @@ export type ACTIVE_ADS_QUERY_RESULT = Array<{
 // Query: *[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false] | order(publishedAt desc)[0...30]{    title, "slug": slug.current, deck, publishedAt, sponsorTier,    "section": section->{ name, "slug": slug.current },    "authors": authors[]->{ name },    hero {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop },    heroExternal {   url, alt, width, height, caption, credit },    seo { ogImage {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop } },    body[]{      ...,      _type == "image" => {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop },      _type == "externalImage" => {   url, alt, width, height, caption, credit },      markDefs[]{ ... }    }  }
 export type FEED_QUERY_RESULT = Array<{
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
@@ -3231,7 +3231,7 @@ export type FEED_QUERY_RESULT = Array<{
 // Query: *[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && section->slug.current == $section] | order(publishedAt desc)[0...30]{    title, "slug": slug.current, deck, publishedAt, sponsorTier,    "section": section->{ name, "slug": slug.current },    "authors": authors[]->{ name },    hero {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop },    heroExternal {   url, alt, width, height, caption, credit },    seo { ogImage {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop } },    body[]{      ...,      _type == "image" => {   asset->{ _id, url, metadata { lqip, dimensions } },  alt,  caption,  credit,  hotspot,  crop },      _type == "externalImage" => {   url, alt, width, height, caption, credit },      markDefs[]{ ... }    }  }
 export type SECTION_FEED_QUERY_RESULT = Array<{
   title: string | null;
-  slug: string | null;
+  slug: string;
   deck: string | null;
   publishedAt: string | null;
   sponsorTier: "none" | "sponsored" | "supplied" | null;
@@ -3379,7 +3379,7 @@ export type SECTION_FEED_QUERY_RESULT = Array<{
 // Query: *[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && seo.noIndex != true && publishedAt > $since && defined(section->slug.current)]  | order(publishedAt desc)[0...1000]{    title, "slug": slug.current, "section": section->slug.current, publishedAt  }
 export type NEWS_SITEMAP_QUERY_RESULT = Array<{
   title: string | null;
-  slug: string | null;
+  slug: string;
   section: string | null;
   publishedAt: string | null;
 }>;
@@ -3427,30 +3427,30 @@ export type ARTICLE_EXTRAS_QUERY_RESULT =
 // Query: {  "articles": *[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && seo.noIndex != true]{    "slug": slug.current, "section": section->slug.current, _updatedAt,    contentUpdatedAt, publishedAt  },  "sections": *[_type == "section" && defined(slug.current)]{ "slug": slug.current, _updatedAt },  "tags": *[_type == "tag" && defined(slug.current)    && count(*[_type == "article" && defined(slug.current) && publishedAt <= now() && coalesce(retracted, false) == false && references(^._id)]) >= 3]{ "slug": slug.current, _updatedAt },  "authors": *[_type == "author" && defined(slug.current)]{ "slug": slug.current, _updatedAt },  "issues": *[_type == "archiveIssue" && defined(slug.current)]{ "slug": slug.current, _updatedAt },  "onlineIssues": *[_type == "onlineIssue" && defined(slug.current)]{ "slug": slug.current, _updatedAt }}
 export type SITEMAP_QUERY_RESULT = {
   articles: Array<{
-    slug: string | null;
+    slug: string;
     section: string | null;
     _updatedAt: string;
     contentUpdatedAt: string | null;
     publishedAt: string | null;
   }>;
   sections: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
   tags: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
   authors: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
   issues: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
   onlineIssues: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
 };
@@ -3673,7 +3673,7 @@ export type REWIND_EPISODES_QUERY_RESULT = Array<{
   _id: string;
   number: number | null;
   title: string | null;
-  slug: string | null;
+  slug: string;
   publishedAt: string | null;
   summary: string | null;
   youtubeUrl: string | null;
@@ -3699,7 +3699,7 @@ export type REWIND_LATEST_QUERY_RESULT = {
   _id: string;
   number: number | null;
   title: string | null;
-  slug: string | null;
+  slug: string;
   publishedAt: string | null;
   summary: string | null;
   youtubeUrl: string | null;
@@ -3725,7 +3725,7 @@ export type REWIND_EPISODE_QUERY_RESULT = {
   _id: string;
   number: number | null;
   title: string | null;
-  slug: string | null;
+  slug: string;
   publishedAt: string | null;
   summary: string | null;
   youtubeUrl: string | null;
@@ -3748,7 +3748,7 @@ export type REWIND_EPISODE_QUERY_RESULT = {
     title: string | null;
     article: {
       title: string | null;
-      slug: string | null;
+      slug: string;
       section: string | null;
       deck: string | null;
     } | null;
@@ -3759,12 +3759,12 @@ export type REWIND_EPISODE_QUERY_RESULT = {
   prev: {
     number: number | null;
     title: string | null;
-    slug: string | null;
+    slug: string;
   } | null;
   next: {
     number: number | null;
     title: string | null;
-    slug: string | null;
+    slug: string;
   } | null;
 } | null;
 
@@ -3772,7 +3772,7 @@ export type REWIND_EPISODE_QUERY_RESULT = {
 // Variable: REWIND_EPISODE_SLUGS_QUERY
 // Query: *[_type == "podcastEpisode" && defined(slug.current) && publishedAt <= now() && show._ref == "podcast-rewind"]{ "slug": slug.current }
 export type REWIND_EPISODE_SLUGS_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: ../web/src/sanity/queries.ts
@@ -3867,7 +3867,7 @@ export type REWIND_FEED_QUERY_RESULT = {
     _id: string;
     number: number | null;
     title: string | null;
-    slug: string | null;
+    slug: string;
     publishedAt: string | null;
     summary: string | null;
     youtubeUrl: string | null;
@@ -3880,17 +3880,17 @@ export type REWIND_FEED_QUERY_RESULT = {
       credit: string | null;
     } | null;
     audio: {
-      url: string | null;
+      url: string;
       bytes: number | null;
       duration: number | null;
-    } | null;
+    };
     chapters: Array<{
       _key: string;
       start: string | null;
       title: string | null;
       article: {
         title: string | null;
-        slug: string | null;
+        slug: string;
         section: string | null;
         deck: string | null;
       } | null;
@@ -3905,7 +3905,7 @@ export type ARTICLE_REWIND_QUERY_RESULT = Array<{
   _id: string;
   number: number | null;
   title: string | null;
-  slug: string | null;
+  slug: string;
   youtubeUrl: string | null;
   chapter: {
     start: string | null;
@@ -3917,7 +3917,7 @@ export type ARTICLE_REWIND_QUERY_RESULT = Array<{
 // Variable: REWIND_SITEMAP_QUERY
 // Query: *[_type == "podcastEpisode" && defined(slug.current) && publishedAt <= now() && show._ref == "podcast-rewind"]{ "slug": slug.current, publishedAt }
 export type REWIND_SITEMAP_QUERY_RESULT = Array<{
-  slug: string | null;
+  slug: string;
   publishedAt: string | null;
 }>;
 
