@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { clean } from '@/sanity/stega'
-import { articleHref, siteName } from '@/lib/site'
+import { articleHref, editorialEmail, siteName } from '@/lib/site'
 import { formatDate } from '@/lib/format'
 import { blockText, headingId } from '@/lib/heading-id'
 import { Card } from './Card'
@@ -116,6 +116,7 @@ export function PillarReviewStrip({ data, sourceCount }: { data: PillarData; sou
         </a>
       )}
       <a href="#how-to-cite">How to cite</a>
+      <a href="#report-a-fact">Report a wrong fact</a>
       {(data?.changeLog ?? []).length > 0 && <a href="#change-log">Change log</a>}
     </div>
   )
@@ -288,6 +289,23 @@ export function PillarResearch({
         <h2 id="how-to-cite">How to cite this page</h2>
         <p className="pillar-cite__text">{citation}</p>
         <CiteCopy text={citation} />
+      </div>
+      {/* Prem, 28 Nov 2026: every reference page asks to be corrected. The
+          address is printed as well as linked, because a mailto link does
+          nothing for a reader with no mail app set up. */}
+      <div className="pillar-fix">
+        <h2 id="report-a-fact">Found a wrong fact?</h2>
+        <p>
+          If a figure, a date or a name on this page is wrong, or you have a newer source, tell us
+          and we will check it and correct the page. Write to{' '}
+          <a
+            href={`mailto:${editorialEmail}?subject=${encodeURIComponent(`Correction: ${title}`)}`}
+          >
+            {editorialEmail}
+          </a>{' '}
+          or use the <Link href="/contact">contact page</Link>. Every change is recorded in the
+          change log, and our <Link href="/corrections">corrections policy</Link> explains how.
+        </p>
       </div>
       {log.length > 0 && (
         <div className="pillar-log">
