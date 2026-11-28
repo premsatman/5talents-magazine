@@ -341,6 +341,63 @@ export type Submission = {
   submittedAt?: string;
 };
 
+export type Country = {
+  _id: string;
+  _type: "country";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  slug?: Slug;
+  isoCode?: string;
+  region?:
+    | "South Asia"
+    | "Southeast Asia"
+    | "East Asia"
+    | "Central Asia"
+    | "Middle East"
+    | "Africa"
+    | "Europe"
+    | "North America"
+    | "Latin America"
+    | "Oceania";
+  summary?: string;
+  facts?: Array<{
+    label?: string;
+    value?: string;
+    year?: number;
+    basis?: "measured" | "estimate";
+    sourceName?: string;
+    sourceUrl?: string;
+    checkedOn?: string;
+    atAGlance?: boolean;
+    note?: string;
+    _type: "fact";
+    _key: string;
+  }>;
+  timeline?: Array<{
+    year?: number;
+    event?: string;
+    sourceName?: string;
+    sourceUrl?: string;
+    article?: ArticleReference;
+    _type: "timelineEvent";
+    _key: string;
+  }>;
+  denominations?: Array<{
+    name?: string;
+    family?: "catholic" | "protestant" | "orthodox" | "other";
+    arrivedYear?: number;
+    members?: string;
+    membersYear?: number;
+    sourceName?: string;
+    sourceUrl?: string;
+    website?: string;
+    _type: "denomination";
+    _key: string;
+  }>;
+};
+
 export type Tag = {
   _id: string;
   _type: "tag";
@@ -423,6 +480,13 @@ export type OnlineIssueReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "onlineIssue";
+};
+
+export type CountryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "country";
 };
 
 export type ArchiveIssueReference = {
@@ -531,6 +595,38 @@ export type Article = {
       _key: string;
     } & ArticleReference
   >;
+  pageRole?: "report" | "cluster" | "pillar";
+  countries?: Array<
+    {
+      _key: string;
+    } & CountryReference
+  >;
+  clusterTopic?:
+    | "catholic"
+    | "protestant"
+    | "music"
+    | "screen"
+    | "work"
+    | "authors"
+    | "education"
+    | "events";
+  parentPage?: ArticleReference;
+  lastReviewedAt?: string;
+  nextReviewDue?: string;
+  changeLog?: Array<{
+    date?: string;
+    note?: string;
+    _type: "change";
+    _key: string;
+  }>;
+  eventMeta?: {
+    startDate?: string;
+    endDate?: string;
+    city?: string;
+    venue?: string;
+    organiser?: string;
+    recursYearly?: boolean;
+  };
   interviewMeta?: {
     subject?: string;
     subjectBio?: string;
@@ -843,6 +939,7 @@ export type AllSanitySchemaTypes =
   | AuthorReference
   | SiteSettings
   | Submission
+  | Country
   | Tag
   | Author
   | SanityImageCrop
@@ -850,6 +947,7 @@ export type AllSanitySchemaTypes =
   | SectionReference
   | TagReference
   | OnlineIssueReference
+  | CountryReference
   | ArchiveIssueReference
   | AdvertiserReference
   | Article

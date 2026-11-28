@@ -11,6 +11,8 @@ import { BarChartIcon } from '@sanity/icons/BarChart'
 import { InboxIcon } from '@sanity/icons/Inbox'
 import { MicrophoneIcon } from '@sanity/icons/Microphone'
 import { PlayIcon } from '@sanity/icons/Play'
+import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe'
+import { WarningOutlineIcon } from '@sanity/icons/WarningOutline'
 
 /**
  * Studio navigation.
@@ -107,6 +109,95 @@ export const structure: StructureResolver = (S) =>
                   S.documentList()
                     .title('Anything carrying a disclosure label')
                     .filter('_type == "article" && defined(sponsorTier) && sponsorTier != "none"'),
+                ),
+            ]),
+        ),
+      // Country pillars. One folder per country: its fact sheet (the country
+      // document), its pillar page, its cluster pages and the reports under
+      // them. Everything here is an ordinary article filtered by pageRole and
+      // country, so nothing is stored twice.
+      S.listItem()
+        .title('Country pillars')
+        .icon(EarthGlobeIcon)
+        .child(
+          S.list()
+            .title('Country pillars')
+            .items([
+              S.listItem()
+                .title('Countries')
+                .icon(EarthGlobeIcon)
+                .child(
+                  S.documentTypeList('country')
+                    .title('Countries')
+                    .defaultOrdering([{ field: 'name', direction: 'asc' }])
+                    .child((countryId) =>
+                      S.list()
+                        .title('Country')
+                        .items([
+                          S.listItem()
+                            .title('Fact sheet')
+                            .icon(EarthGlobeIcon)
+                            .child(S.document().schemaType('country').documentId(countryId)),
+                          S.listItem()
+                            .title('Pillar page')
+                            .child(
+                              S.documentList()
+                                .title('Pillar page')
+                                .filter('_type == "article" && pageRole == "pillar" && $countryId in countries[]._ref')
+                                .params({ countryId }),
+                            ),
+                          S.listItem()
+                            .title('Cluster pages')
+                            .child(
+                              S.documentList()
+                                .title('Cluster pages')
+                                .filter('_type == "article" && pageRole == "cluster" && $countryId in countries[]._ref')
+                                .params({ countryId }),
+                            ),
+                          S.listItem()
+                            .title('Events and news')
+                            .child(
+                              S.documentList()
+                                .title('Events and news')
+                                .filter(
+                                  '_type == "article" && !(pageRole in ["pillar", "cluster"]) && $countryId in countries[]._ref',
+                                )
+                                .params({ countryId })
+                                .defaultOrdering([{ field: 'publishedAt', direction: 'desc' }]),
+                            ),
+                        ]),
+                    ),
+                ),
+              S.divider(),
+              S.listItem()
+                .title('All pillar pages')
+                .child(
+                  S.documentList().title('All pillar pages').filter('_type == "article" && pageRole == "pillar"'),
+                ),
+              S.listItem()
+                .title('All cluster pages')
+                .child(
+                  S.documentList().title('All cluster pages').filter('_type == "article" && pageRole == "cluster"'),
+                ),
+              S.listItem()
+                .title('Needs review')
+                .icon(WarningOutlineIcon)
+                .child(
+                  S.documentList()
+                    .title('Pillar and cluster pages past their review date')
+                    .filter(
+                      '_type == "article" && pageRole in ["pillar", "cluster"] && (!defined(nextReviewDue) || nextReviewDue <= now())',
+                    ),
+                ),
+              S.listItem()
+                .title('No country set')
+                .child(
+                  S.documentList()
+                    .title('Current reporting with no country - tag these')
+                    .filter(
+                      '_type == "article" && !defined(archiveMeta.originalIssue) && count(countries) == 0 || _type == "article" && !defined(archiveMeta.originalIssue) && !defined(countries)',
+                    )
+                    .defaultOrdering([{ field: 'publishedAt', direction: 'desc' }]),
                 ),
             ]),
         ),

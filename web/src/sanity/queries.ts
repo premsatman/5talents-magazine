@@ -745,6 +745,51 @@ export const CARDS_BY_IDS_QUERY = /* groq */ `
 `
 
 /**
+ * What a country pillar or cluster page needs beyond the article itself.
+ *
+ * The review fields, the country's sourced figures, the page it sits under,
+ * the cluster pages beneath it and the reporting that belongs to it. Returns
+ * nulls for an ordinary article, which is how the page tells the two apart.
+ *
+ * Not a defineQuery, for the same reason as PUSH_ARTICLE_QUERY: the result is
+ * cast to PillarData at the call site, so adding the pillar fields did not
+ * make every other generated query type stale.
+ *
+ * Reports are matched on country, and on a cluster page also on topic, so a
+ * Catholic cluster lists Catholic reporting and the pillar lists all of it.
+ */
+export const PILLAR_QUERY = /* groq */ `
+  *[_id == $id][0]{
+    pageRole,
+    clusterTopic,
+    lastReviewedAt,
+    nextReviewDue,
+    "changeLog": changeLog[]{ _key, date, note } | order(date desc),
+    "country": countries[0]->{
+      _id,
+      name,
+      facts[]{ _key, label, value, year, basis, sourceName, sourceUrl, checkedOn, atAGlance, note }
+    },
+    "parent": parentPage->{ _id, title, "slug": slug.current, "section": section->slug.current },
+    "pillar": select(
+      pageRole == "cluster" => *[${live} && pageRole == "pillar" && ^.countries[0]._ref in countries[]._ref][0]{
+        _id, title, "slug": slug.current, "section": section->slug.current
+      }
+    ),
+    "clusters": select(
+      pageRole == "pillar" => *[${live} && pageRole == "cluster" && ^.countries[0]._ref in countries[]._ref]
+        | order(title asc){ _id, title, clusterTopic, "slug": slug.current, "section": section->slug.current }
+    ),
+    "reports": select(
+      pageRole == "pillar" => *[${live} && !(pageRole in ["pillar", "cluster"]) && ^.countries[0]._ref in countries[]._ref]
+        | order(publishedAt desc)[0...6]{ ${cardFragment} },
+      pageRole == "cluster" => *[${live} && !(pageRole in ["pillar", "cluster"]) && ^.countries[0]._ref in countries[]._ref && clusterTopic == ^.clusterTopic]
+        | order(publishedAt desc)[0...6]{ ${cardFragment} }
+    )
+  }
+`
+
+/**
  * Which headline face the Studio has chosen. Read by the root layout.
  *
  * Its own tiny query so the layout does not pull the whole settings document

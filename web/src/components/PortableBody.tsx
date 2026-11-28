@@ -6,6 +6,7 @@ import { resolveMedia, type ExternalImage } from '@/sanity/media'
 import { clean } from '@/sanity/stega'
 import { AdSlot } from './AdSlot'
 import { OutboundLink } from './OutboundLink'
+import { blockText, headingId } from '@/lib/heading-id'
 
 type Block = { _type?: string; style?: string; [key: string]: unknown }
 
@@ -43,6 +44,13 @@ function BodyImage({ sanity, external }: { sanity?: ImageLike; external?: Extern
 
 const components: PortableTextComponents = {
   block: {
+    // An id on every subhead, so a pillar page's contents list - and anyone
+    // else - can link straight to a section. Same function the contents list
+    // uses, so the two cannot disagree.
+    h2: ({ children, value }) => {
+      const id = headingId(clean(blockText(value as { children?: { text?: string }[] })) ?? '')
+      return <h2 id={id || undefined}>{children}</h2>
+    },
     blockquote: ({ children }) => (
       <blockquote>
         <p>{children}</p>

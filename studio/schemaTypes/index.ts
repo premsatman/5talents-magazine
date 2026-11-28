@@ -2,6 +2,7 @@ import { article } from './article'
 import { author } from './author'
 import { section } from './section'
 import { tag } from './tag'
+import { country } from './country'
 import { archiveIssue } from './archiveIssue'
 import { onlineIssue } from './onlineIssue'
 import { advertiser } from './advertiser'
@@ -19,6 +20,8 @@ export const schemaTypes = [
   author,
   section,
   tag,
+  // Country records: the sourced figures behind each country pillar page
+  country,
   archiveIssue,
   onlineIssue,
   advertiser,

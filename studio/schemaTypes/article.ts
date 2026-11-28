@@ -22,6 +22,7 @@ export const article = defineType({
   groups: [
     { name: 'content', title: 'Content', default: true },
     { name: 'meta', title: 'Filing' },
+    { name: 'pillar', title: 'Country & pillar' },
     { name: 'kindMeta', title: 'Type-specific' },
     { name: 'disclosure', title: 'Disclosure' },
     { name: 'seo', title: 'SEO' },
@@ -432,6 +433,155 @@ export const article = defineType({
       validation: (r) => r.unique().max(4),
     }),
 
+    // ---- Country pillars -------------------------------------------------
+    // The pillar / cluster / report hierarchy (claude/country-pillar-pages-plan.md).
+    // A pillar is "Christianity in Vietnam"; a cluster is "Catholic Church in
+    // Vietnam"; a report is the ordinary event or news piece under them. The
+    // country's figures live on the `country` document, not here.
+    defineField({
+      name: 'pageRole',
+      title: 'Page role',
+      type: 'string',
+      group: 'pillar',
+      description:
+        'Leave on Report for ordinary articles. Pillar and Cluster are living reference pages: they carry no ads and no sponsorship, and they show a last-reviewed date and a change log.',
+      options: {
+        list: [
+          { title: 'Report - an event, a news piece, an interview', value: 'report' },
+          { title: 'Cluster - one topic in one country, kept up to date', value: 'cluster' },
+          { title: 'Pillar - the country page, kept up to date', value: 'pillar' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'report',
+    }),
+    defineField({
+      name: 'countries',
+      title: 'Countries',
+      type: 'array',
+      group: 'pillar',
+      description:
+        'The country or countries this piece is about. Only where the story is really set there - not because of a diaspora or a passing mention. Leave empty for pieces with no country.',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'country' }] })],
+      validation: (r) =>
+        r.unique().custom((value, ctx) => {
+          const role = (ctx.document as { pageRole?: string } | undefined)?.pageRole
+          const n = Array.isArray(value) ? value.length : 0
+          if ((role === 'pillar' || role === 'cluster') && n !== 1)
+            return 'A pillar or cluster page belongs to exactly one country.'
+          return true
+        }),
+    }),
+    defineField({
+      name: 'clusterTopic',
+      title: 'Cluster topic',
+      type: 'string',
+      group: 'pillar',
+      description: 'Which cluster this piece is, or sits under. Not needed on a pillar page.',
+      options: {
+        list: [
+          { title: 'Catholic', value: 'catholic' },
+          { title: 'Protestant', value: 'protestant' },
+          { title: 'Music & worship', value: 'music' },
+          { title: 'Film & screen', value: 'screen' },
+          { title: 'Faith & work', value: 'work' },
+          { title: 'Authors & books', value: 'authors' },
+          { title: 'Education', value: 'education' },
+          { title: 'Events & conferences', value: 'events' },
+        ],
+      },
+      hidden: ({ parent }) => parent?.pageRole === 'pillar',
+      validation: (r) =>
+        r.custom((value, ctx) => {
+          const role = (ctx.document as { pageRole?: string } | undefined)?.pageRole
+          if (role === 'cluster' && !value) return 'A cluster page needs its topic.'
+          return true
+        }),
+    }),
+    defineField({
+      name: 'parentPage',
+      title: 'Sits under',
+      type: 'reference',
+      group: 'pillar',
+      description:
+        'The pillar or cluster page this piece links up to. A cluster names its pillar; a report names its cluster, or the pillar if there is no cluster yet.',
+      to: [{ type: 'article' }],
+      options: { filter: 'pageRole in ["pillar", "cluster"]' },
+      hidden: ({ parent }) => parent?.pageRole === 'pillar',
+    }),
+    defineField({
+      name: 'lastReviewedAt',
+      title: 'Last reviewed',
+      type: 'date',
+      group: 'pillar',
+      description:
+        'The day a person last checked every figure and claim on this page against its source. Shown to readers. Not the same as Content last revised: a review that changes nothing still moves this date.',
+      hidden: ({ parent }) => parent?.pageRole !== 'pillar' && parent?.pageRole !== 'cluster',
+      validation: (r) =>
+        r.custom((value, ctx) => {
+          const role = (ctx.document as { pageRole?: string } | undefined)?.pageRole
+          if ((role === 'pillar' || role === 'cluster') && !value)
+            return 'A pillar or cluster page needs a last-reviewed date.'
+          return true
+        }),
+    }),
+    defineField({
+      name: 'nextReviewDue',
+      title: 'Next review due',
+      type: 'date',
+      group: 'pillar',
+      description: 'When to look again. Three months is a sensible default. Drives the Needs review list.',
+      hidden: ({ parent }) => parent?.pageRole !== 'pillar' && parent?.pageRole !== 'cluster',
+    }),
+    defineField({
+      name: 'changeLog',
+      title: 'Change log',
+      type: 'array',
+      group: 'pillar',
+      description: 'Shown to readers, newest first. One line per real change: what changed and why.',
+      hidden: ({ parent }) => parent?.pageRole !== 'pillar' && parent?.pageRole !== 'cluster',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'change',
+          fields: [
+            defineField({ name: 'date', type: 'date', validation: (r) => r.required() }),
+            defineField({
+              name: 'note',
+              title: 'What changed',
+              type: 'string',
+              description: 'e.g. "Membership figures updated from the 2026 yearbook."',
+              validation: (r) => r.required().max(200),
+            }),
+          ],
+          preview: { select: { title: 'note', subtitle: 'date' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'eventMeta',
+      title: 'Event details',
+      type: 'object',
+      group: 'pillar',
+      options: { collapsible: true, collapsed: true },
+      description:
+        'For a piece about a dated event - a festival, a conference, a jubilee. Fill in only what is confirmed. Feeds the events list on the country and cluster pages.',
+      hidden: ({ parent }) => parent?.pageRole === 'pillar' || parent?.pageRole === 'cluster',
+      fields: [
+        defineField({ name: 'startDate', title: 'Starts', type: 'date' }),
+        defineField({ name: 'endDate', title: 'Ends', type: 'date', description: 'Leave empty for a one-day event.' }),
+        defineField({ name: 'city', type: 'string' }),
+        defineField({ name: 'venue', type: 'string' }),
+        defineField({ name: 'organiser', type: 'string' }),
+        defineField({
+          name: 'recursYearly',
+          title: 'Happens every year',
+          type: 'boolean',
+          initialValue: false,
+        }),
+      ],
+    }),
+
     // ---- Type-specific blocks -------------------------------------------
     defineField({
       name: 'interviewMeta',
@@ -732,7 +882,13 @@ export const article = defineType({
         layout: 'radio',
       },
       initialValue: 'none',
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.required().custom((value, ctx) => {
+          const role = (ctx.document as { pageRole?: string } | undefined)?.pageRole
+          if ((role === 'pillar' || role === 'cluster') && value && value !== 'none')
+            return 'Pillar and cluster pages carry no sponsorship. Set this to None.'
+          return true
+        }),
     }),
     defineField({
       name: 'sponsor',

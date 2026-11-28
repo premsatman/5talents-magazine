@@ -12,6 +12,7 @@ import {
   ARTICLE_SEO_QUERY,
   ARTICLE_SIDEBAR_QUERY,
   ARTICLE_REWIND_QUERY,
+  PILLAR_QUERY,
 } from '@/sanity/queries'
 import { urlFor, imgAlt, imgBlur, imgCaption } from '@/sanity/image'
 import { cloudinaryUrl } from '@/sanity/media'
@@ -41,6 +42,17 @@ import { ArticleHero, ArticleMeta } from '@/components/ArticleHero'
 import { Card, ListRow } from '@/components/Card'
 import { NewsletterForm } from '@/components/NewsletterForm'
 import type { ArticleCardData } from '@/components/types'
+import {
+  PillarAtAGlance,
+  PillarContents,
+  PillarGoDeeper,
+  PillarNumbers,
+  PillarParent,
+  PillarResearch,
+  PillarReviewStrip,
+  isReferencePage,
+  type PillarData,
+} from '@/components/Pillar'
 
 type Props = { params: Promise<{ section: string; slug: string }> }
 
@@ -241,7 +253,23 @@ export default async function ArticlePage(props: Props) {
     return undefined
   })()
 
-  const adsOff = Boolean(article.sensitiveTopic)
+  /**
+   * Country pillar and cluster pages.
+   *
+   * Fetched for every article; an ordinary one returns nulls and `reference`
+   * is false, so nothing below changes for it. A reference page carries no
+   * ads at all - Prem's rule, 28 Nov 2026 - and that is decided here from the
+   * page role, not from a box somebody has to remember to tick.
+   */
+  const { data: pillarData } = await sanityFetch({
+    query: PILLAR_QUERY,
+    params: { id: article._id },
+    stega: false,
+  })
+  const pillar = pillarData as PillarData
+  const reference = isReferencePage(pillar)
+
+  const adsOff = Boolean(article.sensitiveTopic) || reference
 
   const { data: extrasData } = await sanityFetch({
     query: ARTICLE_EXTRAS_QUERY,
@@ -468,11 +496,37 @@ export default async function ArticlePage(props: Props) {
                   trailer URL, so pieces without screenMeta render nothing. */}
               <WatchIt meta={article.screenMeta} hideVideo={Boolean(article.screenMeta?.trailerAsHero)} />
 
+              {reference && (
+                <>
+                  <PillarReviewStrip
+                    data={pillar}
+                    sourceCount={(extras?.sources ?? []).filter(Boolean).length}
+                  />
+                  <PillarParent data={pillar} />
+                  <PillarContents body={article.body} />
+                </>
+              )}
+
               <PortableBody value={article.body} seed={slug} section={section} adsOff={adsOff} />
               <ReadTracker slug={slug} section={section} />
               <PushSlideIn slug={slug} />
 
+              {reference && (
+                <>
+                  <PillarNumbers data={pillar} slug={slug} />
+                  <PillarGoDeeper data={pillar} />
+                </>
+              )}
+
               <Sources sources={extras?.sources} slug={slug} />
+
+              {reference && (
+                <PillarResearch
+                  data={pillar}
+                  title={clean(article.title) ?? ''}
+                  url={shareUrl}
+                />
+              )}
 
               <OnRewind episodes={rewindEpisodes} />
 
@@ -602,7 +656,9 @@ export default async function ArticlePage(props: Props) {
 
           <aside className="piece-aside" aria-label="More from 5Talents">
             <div className="piece-aside__sticky">
-              {sidebarCards.length > 0 && (
+              {reference && <PillarAtAGlance data={pillar} slug={slug} />}
+
+              {!reference && sidebarCards.length > 0 && (
                 <section>
                   <div className="sechead">
                     <h2 className="brush-rule">Most read</h2>
