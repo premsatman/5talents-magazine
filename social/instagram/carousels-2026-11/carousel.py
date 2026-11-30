@@ -166,7 +166,36 @@ def cta(s, art, n, total):
            font=F("noto400", 32), fill=sub)
     footer(d, n, total, WHITE, sub); return img
 
-KINDS = {"cover": cover, "stat": stat, "quote": quote, "statement": statement, "cta": cta}
+
+def photo(s, art, n, total):
+    img = Image.new("RGB", (W, H), DARK); d = ImageDraw.Draw(img)
+    cap = s.get("caption", "")
+    cf, clh, ctr = fit(d, cap, "inter800", R - L, 340, 60, 40, 1.18, -0.025)
+    lines = wrap(d, cap, cf, R - L, ctr)
+    panel = 60 + len(lines) * clh + 190
+    PH = H - panel
+    ph = Image.open(s.get("src", art["src"])).convert("RGB")
+    if s.get("crop"): ph = ph.crop(tuple(s["crop"]))
+    pw = W - BAR; sc = max(pw / ph.width, PH / ph.height)
+    ph = ph.resize((int(ph.width * sc) + 1, int(ph.height * sc) + 1), Image.LANCZOS)
+    fx, fy = s.get("focus", [0.5, 0.4])
+    left = int((ph.width - pw) * fx); top = int((ph.height - PH) * fy)
+    ph = ph.crop((left, top, left + pw, top + PH))
+    ph = ImageEnhance.Color(ph).enhance(1.04).filter(ImageFilter.UnsharpMask(2, 45, 2))
+    img.paste(ph, (BAR, 0))
+    y = np.arange(PH)[:, None].astype(np.float32)
+    sh = np.clip(1 - y / 380, 0, 1) ** 1.3 * 205 + np.clip((y - (PH - 240)) / 240, 0, 1) ** 1.4 * 255
+    img.paste(Image.new("RGB", (pw, PH), DARK), (BAR, 0),
+              Image.fromarray(np.repeat(np.clip(sh, 0, 255).astype(np.uint8), pw, 1)))
+    d = ImageDraw.Draw(img); spine(img)
+    lockup(d, art["section"], WHITE)
+    yy = PH + 36
+    for line in lines: tracked(d, L, yy, line, cf, WHITE, ctr); yy += clh
+    cr = F("noto400", 24); c = s.get("credit", art.get("credit", ""))
+    d.text((R - d.textlength(c, font=cr), H - 162), c, font=cr, fill=(130, 126, 120))
+    footer(d, n, total, WHITE, (150, 146, 140)); return img
+
+KINDS = {"cover": cover, "photo": photo, "stat": stat, "quote": quote, "statement": statement, "cta": cta}
 
 if __name__ == "__main__":
     data = json.load(open(sys.argv[1])); out = sys.argv[2]; only = sys.argv[3:] or None

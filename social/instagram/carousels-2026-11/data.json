@@ -447,5 +447,182 @@
     "text": "For everyone the tour misses, the alarm stays set."
    }
   ]
+ },
+ {
+  "key": "10-hanoi-holy-year",
+  "section": "FAITH",
+  "src": "src/hanoi-procession.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "credit": "Ảnh: BTT TGP Hà Nội",
+  "short": "Four hundred years on, the Jesuit who reached Tonkin is remembered for the alphabet.",
+  "path": "/faith/hanoi-holy-year-400-years-evangelisation-vietnam",
+  "slides": [
+   {
+    "kind": "cover",
+    "headline": "Most missions left buildings. This one left an alphabet."
+   },
+   {
+    "kind": "stat",
+    "theme": "dark",
+    "big": "15,000",
+    "text": "came to Sở Kiện to open a Holy Year for four centuries of the gospel in northern Vietnam.",
+    "small": "The shrine of the Vietnamese Martyrs, seventy kilometres south of Hanoi, 24 November 2026."
+   },
+   {
+    "kind": "photo",
+    "src": "src/hanoi-crowd-marquee.jpg",
+    "focus": [
+     0.5,
+     0.45
+    ],
+    "caption": "One marquee, seventy kilometres south of Hanoi."
+   },
+   {
+    "kind": "stat",
+    "theme": "lemon",
+    "big": "1627",
+    "text": "The year Alexandre de Rhodes reached Đàng Ngoài — the territory European maps called Tonkin.",
+    "small": "Vietnam remembers him under a name of its own: Cha Đắc Lộ."
+   },
+   {
+    "kind": "photo",
+    "src": "src/hanoi-relic-veneration.jpg",
+    "focus": [
+     0.55,
+     0.35
+    ],
+    "caption": "The date was not chosen for the Jesuit. It is the feast of the Vietnamese Martyrs."
+   },
+   {
+    "kind": "quote",
+    "theme": "lav",
+    "quote": "Cùng nhau loan báo Tin Mừng",
+    "who": "Together proclaiming the Good News",
+    "role": "The motto on the official Holy Year logo, Archdiocese of Hà Nội"
+   },
+   {
+    "kind": "statement",
+    "theme": "dark",
+    "head": "The script on every shopfront in Vietnam came out of that mission.",
+    "text": "Quốc ngữ — Vietnamese written in Latin letters. De Rhodes did not invent it alone; Portuguese Jesuits were at the problem first. But his 1651 dictionary is the work that fixed it in print, and his is the name attached to it."
+   }
+  ]
+ },
+ {
+  "key": "11-cargo-nun",
+  "section": "CURRENT",
+  "src": "src/laurentina-award.jpg",
+  "focus": [
+   0.5,
+   0.0
+  ],
+  "credit": "Photo: Pena Katolik",
+  "short": "Indonesians call her the Cargo Nun. She would rather they didn't.",
+  "path": "/current/cargo-nun-laurentina-indonesia-migrant-workers",
+  "slides": [
+   {
+    "kind": "cover",
+    "headline": "She meets the coffins at Kupang airport."
+   },
+   {
+    "kind": "stat",
+    "theme": "dark",
+    "big": "700+",
+    "text": "migrant workers brought home over sixteen years, many of them from Malaysia.",
+    "small": "Sister Laurentina signs for them at the cargo terminal of El Tari Airport in Kupang, East Nusa Tenggara."
+   },
+   {
+    "kind": "quote",
+    "theme": "lemon",
+    "quote": "Honestly, I am not so pleased with that title.",
+    "who": "Sister Laurentina Suharsih",
+    "role": "On being called the Cargo Nun — Global Sisters Report, April 2025"
+   },
+   {
+    "kind": "statement",
+    "theme": "lav",
+    "head": "The coffins are one end of it. The other is a house for the living.",
+    "text": "JPIC Divina Providentia, her office and shelter in Kupang: counselling, empowerment, and scholarships for the children of trafficking victims."
+   },
+   {
+    "kind": "quote",
+    "theme": "dark",
+    "quote": "Tuhan ada di sini. Cukup bagiku.",
+    "who": "God is here. That's enough for me.",
+    "role": "The motto she chose for the silver jubilee of her profession, 1 January 2025"
+   }
+  ],
+  "crop": [
+   180,
+   0,
+   1100,
+   680
+  ]
+ },
+ {
+  "key": "12-unusual-praise",
+  "section": "CULTURE",
+  "src": "src/up-stage-solo.jpg",
+  "focus": [
+   0.5,
+   0.1
+  ],
+  "credit": "Photo: The Unusual Praise",
+  "short": "One Lagos square, two all-night vigils, eight days apart. The second one is Catholic.",
+  "path": "/culture/unusual-praise-2026-lagos-catholic-worship-night",
+  "slides": [
+   {
+    "kind": "cover",
+    "headline": "One square. Two all-night vigils. Eight days apart."
+   },
+   {
+    "kind": "stat",
+    "theme": "lemon",
+    "big": "11 DEC",
+    "text": "Unusual Praise fills Tafawa Balewa Square, Onikan — eight days after The Experience fills the same ground.",
+    "small": "Both run through the night. Neither charges anyone at the gate."
+   },
+   {
+    "kind": "photo",
+    "src": "src/up-stage-trio.jpg",
+    "focus": [
+     0.5,
+     0.18
+    ],
+    "caption": "It began as one parish's harvest programme in Lekki."
+   },
+   {
+    "kind": "stat",
+    "theme": "dark",
+    "big": "14",
+    "text": "ministers announced so far, led by Sinach — and the organisers say more are still loading.",
+    "small": "Moses Bliss, Sunmisola Agbebi, Bidemi Olaoba, Beejay Sax, Ebuka Songs, Chinyere Udoma, Peterson Okopi, Gozie Okeke and others."
+   },
+   {
+    "kind": "photo",
+    "src": "src/up-sound-truck.jpg",
+    "focus": [
+     0.5,
+     0.42
+    ],
+    "caption": "A sound truck carrying the Lagos poster."
+   },
+   {
+    "kind": "statement",
+    "theme": "lav",
+    "head": "Attendance is free. That is the organisers' own word for it.",
+    "text": "There is a registration form on their site, so you are asked to sign up — but not to pay. No ticket, no gate money, either night."
+   },
+   {
+    "kind": "quote",
+    "theme": "dark",
+    "quote": "Declare His Glory Among the Nations",
+    "who": "1 Chronicles 16:24",
+    "role": "The line the organisers have put on everything they publish"
+   }
+  ]
  }
 ]
