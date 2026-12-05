@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import { sanityFetch } from '@/sanity/live'
 import { REWIND_EPISODES_QUERY, REWIND_SHOW_QUERY } from '@/sanity/queries'
 import { clean } from '@/sanity/stega'

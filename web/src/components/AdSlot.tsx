@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import { sanityFetch } from '@/sanity/live'
 import { ACTIVE_ADS_QUERY, SITE_SETTINGS_QUERY } from '@/sanity/queries'
 import { urlFor, imgAlt } from '@/sanity/image'

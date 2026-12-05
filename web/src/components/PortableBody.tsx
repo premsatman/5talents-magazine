@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import Link from 'next/link'
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import { type ImageLike } from '@/sanity/image'

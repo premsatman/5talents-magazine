@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import Link from 'next/link'
 import { clean } from '@/sanity/stega'
 import { resolveMedia } from '@/sanity/media'

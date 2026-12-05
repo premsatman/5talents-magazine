@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import { notFound } from 'next/navigation'
 import { sanityFetch } from '@/sanity/live'
 import { freshClient } from '@/sanity/client'

@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/SmartImage'
 import Link from 'next/link'
 import { type ImageLike } from '@/sanity/image'
 import { resolveMedia, type ExternalImage } from '@/sanity/media'
