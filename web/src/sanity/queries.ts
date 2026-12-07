@@ -790,6 +790,42 @@ export const PILLAR_QUERY = /* groq */ `
 `
 
 /**
+ * The guides index at /guides.
+ *
+ * The whole reference tree in one query: country pillars, the city clusters
+ * filed under each, and the reports filed under each city. The edge between
+ * levels is `parentPage`, not country, because the hierarchy is an editorial
+ * decision rather than a geographic one - a report can sit under a city
+ * without the city being the only thing it is about.
+ *
+ * `looseClusters` catches a cluster published without a parent. It should
+ * normally be empty; it is here so a page is never silently dropped from the
+ * index because someone forgot a field.
+ *
+ * Not a defineQuery: the nested subqueries give it a large structural type
+ * that typegen would key to this exact query text, so it is cast by hand at
+ * the call site and the page builds either side of `npm run typegen`.
+ */
+export const GUIDES_QUERY = /* groq */ `{
+  "pillars": *[${live} && pageRole == "pillar"] | order(title asc){
+    _id, title, "slug": slug.current, "section": section->slug.current, deck,
+    "country": countries[0]->name,
+    "clusters": *[${live} && pageRole == "cluster" && parentPage._ref == ^._id] | order(title asc){
+      _id, title, "slug": slug.current, "section": section->slug.current, deck,
+      "reports": *[${live} && parentPage._ref == ^._id] | order(publishedAt desc){
+        _id, title, "slug": slug.current, "section": section->slug.current, publishedAt
+      }
+    },
+    "direct": *[${live} && parentPage._ref == ^._id && pageRole != "cluster"] | order(publishedAt desc){
+      _id, title, "slug": slug.current, "section": section->slug.current, publishedAt
+    }
+  },
+  "looseClusters": *[${live} && pageRole == "cluster" && !defined(parentPage)] | order(title asc){
+    _id, title, "slug": slug.current, "section": section->slug.current, deck
+  }
+}`
+
+/**
  * Which headline face the Studio has chosen. Read by the root layout.
  *
  * Its own tiny query so the layout does not pull the whole settings document

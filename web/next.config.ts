@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
   // treats as a 301.
   async redirects() {
     return [
+      // The guides index answers to three names. /guides is the real page -
+      // plural, like /tags and /authors - and the other two are the spellings
+      // a reader or an inbound link is as likely to try.
+      { source: '/guide', destination: '/guides', permanent: true },
+      { source: '/topics', destination: '/guides', permanent: true },
       // Old Stephen Devassy cover profile (~30 referring domains, mostly wiki
       // mirrors). The article itself is held - see studio/seed/articles/
       // july-2013.json - so send it to the issue it ran in.

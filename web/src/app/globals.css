@@ -2335,3 +2335,57 @@ nav.primary.compact { border-top: 0; }
 @media (max-width: 700px) {
   .pillar-bodywrap .body figure.bodyfig { max-width: 78%; }
 }
+
+/* ------------------------------------------------------------------ *
+ * /guides - the reference tree
+ *
+ * Indented rules rather than nested lists: the hierarchy is a country, a city
+ * and the reporting under it, and a left border carries that down the page
+ * more quietly than bullets at three depths.
+ * ------------------------------------------------------------------ */
+.guides { margin-bottom: var(--s-7); }
+.guide {
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+.guide:first-child { border-top: 0; padding-top: 0; }
+.guide__kicker {
+  font-family: var(--font-sans); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-muted); margin: 0 0 6px;
+}
+.guide__title {
+  font-family: var(--font-display); font-size: var(--step-2);
+  line-height: 1.12; margin: 0;
+}
+.guide__title a { color: inherit; text-decoration: none; }
+.guide__title a:hover,
+.guide__title a:focus-visible { text-decoration: underline; text-decoration-color: var(--accent); }
+.guide__deck {
+  font-family: var(--font-sans); font-size: 0.92rem; line-height: 1.5;
+  color: var(--ink-secondary); max-width: 62ch; margin: 8px 0 0;
+}
+.guide__branch {
+  margin-top: var(--s-4); padding-left: var(--s-4);
+  border-left: 2px solid var(--rule);
+}
+.guide__city {
+  font-family: var(--font-display); font-size: var(--step-1);
+  line-height: 1.15; margin: 0;
+}
+.guide__city a { color: inherit; text-decoration: none; }
+.guide__city a:hover,
+.guide__city a:focus-visible { text-decoration: underline; text-decoration-color: var(--accent); }
+.guide__city--plain { color: var(--ink-secondary); }
+.guide__reports {
+  list-style: none; margin: 10px 0 0; padding: 0;
+  font-family: var(--font-sans); font-size: 0.9rem;
+}
+.guide__reports li { margin-bottom: 6px; line-height: 1.45; }
+.guide__reports a { color: inherit; }
+.guide__date { color: var(--ink-muted); white-space: nowrap; }
+.guide .note { margin: var(--s-3) 0 0; }
+
+@media (max-width: 540px) {
+  .guide__branch { padding-left: var(--s-3); }
+}

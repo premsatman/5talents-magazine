@@ -17,6 +17,7 @@ import { absoluteUrl, siteUrl } from '@/lib/site'
  */
 const STATIC_PAGES = [
   '/',
+  '/guides',
   '/interviews',
   '/talent-search',
   '/archive',

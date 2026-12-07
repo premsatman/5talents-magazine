@@ -100,6 +100,7 @@ export async function SiteFooter() {
             <div>
               <h4>Read</h4>
               <ul>
+                <li><Link href="/guides">Country guides</Link></li>
                 <li><Link href="/interviews">Cover stories</Link></li>
                 <li><Link href="/rewind">5Talents Rewind</Link></li>
                 <li><Link href="/talent-search">Talent search</Link></li>
