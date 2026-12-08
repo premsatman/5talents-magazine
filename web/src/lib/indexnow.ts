@@ -40,6 +40,65 @@ export function urlsFor(article: IndexableArticle, now = Date.now()): string[] {
   return [absoluteUrl(`/${section}/${slug}`), absoluteUrl(`/${section}`)]
 }
 
+/**
+ * How recent an edit must be to be the edit this webhook is reporting.
+ *
+ * Generous on purpose. The webhook fires within seconds, so a tight window
+ * would work - but an editor who back-dates contentUpdatedAt by a few hours,
+ * or publishes a piece some time after setting the date, would silently lose
+ * the ping. A day costs us only the occasional duplicate.
+ */
+const RECENT_MS = 24 * 60 * 60 * 1000
+
+export type RevisableArticle = IndexableArticle & { contentUpdatedAt?: string | null }
+
+/**
+ * What one webhook delivery is worth pinging, and why.
+ *
+ * The Sanity webhook fires on every Update, which means every automated edit
+ * too - an internal-linking pass, a tag change, an image swap. Between 23 Sep
+ * and 6 Dec 2026 that was 429 of 581 submissions: three quarters of
+ * everything we told Bing was an article that had not actually changed.
+ *
+ * Bing does not punish the volume (its crawl rate was 13.1% on batch-edit days
+ * against 14.1% on normal ones, so the re-pings cost no trust) but it does
+ * crawl roughly a fixed proportion of what it is told. Every re-ping of an
+ * unchanged article is therefore crawl budget not spent on a new story.
+ *
+ * contentUpdatedAt is the signal, and it already exists for exactly this: the
+ * schema defines it as "set this only when the text itself was edited by a
+ * person", explicitly not for automated edits. So:
+ *
+ *   - newly published  ->  the article and its section index, which has
+ *                          genuinely changed: the piece is now at the top of it
+ *   - genuinely revised ->  the article alone. A revision does not change what
+ *                          the section index shows.
+ *   - anything else     ->  nothing
+ *
+ * Residual case left unsolved: an article published within RECENT_MS that is
+ * then touched by an automated pass still re-pings, because publishedAt alone
+ * cannot distinguish the two. Batch passes run over older pieces, so this is
+ * rare, and fixing it properly needs per-URL state we do not keep.
+ */
+export function pingPlan(article: RevisableArticle, now = Date.now()): { urls: string[]; reason: string } {
+  // urlsFor owns every question about whether these URLs are real. Its first
+  // entry is the article, its second the section index.
+  const [articleUrl, sectionUrl] = urlsFor(article, now)
+  if (!articleUrl) return { urls: [], reason: 'not live, noindexed or retracted' }
+
+  const published = Date.parse(article.publishedAt ?? '')
+  if (Number.isFinite(published) && now - published <= RECENT_MS) {
+    return { urls: [articleUrl, sectionUrl], reason: 'newly published' }
+  }
+
+  const revised = Date.parse(article.contentUpdatedAt ?? '')
+  if (Number.isFinite(revised) && now - revised <= RECENT_MS) {
+    return { urls: [articleUrl], reason: 'content revised' }
+  }
+
+  return { urls: [], reason: 'no publish or human revision in the last 24h' }
+}
+
 export async function submitToIndexNow(urls: string[]): Promise<{ status: number; sent: string[] }> {
   const unique = [...new Set(urls)]
   if (unique.length === 0) return { status: 204, sent: [] }

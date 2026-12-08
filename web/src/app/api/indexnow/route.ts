@@ -1,9 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { parseBody } from 'next-sanity/webhook'
 import { freshClient } from '@/sanity/client'
-import { submitToIndexNow, urlsFor, type IndexableArticle } from '@/lib/indexnow'
+import {
+  pingPlan,
+  submitToIndexNow,
+  urlsFor,
+  type IndexableArticle,
+  type RevisableArticle,
+} from '@/lib/indexnow'
 import { sendArticlePush, type PushArticle } from '@/lib/push'
-import { PUSH_ARTICLE_QUERY } from '@/sanity/queries'
+import { WEBHOOK_ARTICLE_QUERY } from '@/sanity/queries'
 
 /**
  * Sanity webhook -> IndexNow, so a new article reaches Bing within minutes of
@@ -28,6 +34,13 @@ import { PUSH_ARTICLE_QUERY } from '@/sanity/queries'
  * An article scheduled for later (publishedAt in the future) is skipped here
  * and picked up by the daily sweep in ./cron once it is live.
  *
+ * Not every delivery pings. The webhook fires on every Update, including
+ * automated ones, and through early December 2026 three quarters of what we
+ * submitted to IndexNow was an article that had not actually changed. pingPlan
+ * in lib/indexnow.ts decides from contentUpdatedAt - see the reasoning there.
+ * The response carries its `reason` either way, so a delivery that pinged
+ * nothing says why rather than looking like a failure.
+ *
  * This route also sends the browser push, rather than a webhook of its own:
  * Sanity allows two and both are taken ("Revalidate site" and this one). The
  * moment IndexNow cares about and the moment a push should go are the same
@@ -50,27 +63,59 @@ export async function POST(req: NextRequest) {
     if (!isValidSignature) return new Response('Invalid signature', { status: 401 })
     if (!body) return new Response('Missing body', { status: 400 })
 
-    const urls = urlsFor(body)
-    if (urls.length === 0) return NextResponse.json({ skipped: true, reason: 'not live, noindexed or retracted' })
+    // Cheap reject first, on the payload alone: a URL that would 404 is not
+    // worth a Sanity read.
+    if (urlsFor(body).length === 0) {
+      return NextResponse.json({ skipped: true, reason: 'not live, noindexed or retracted' })
+    }
 
-    const result = await submitToIndexNow(urls)
+    /**
+     * One read, two decisions.
+     *
+     * The ping needs contentUpdatedAt, which the webhook projection does not
+     * carry, and the push needs the headline, deck and image, which it does
+     * not carry either. Both are about the same article at the same moment,
+     * so they share a read rather than making two.
+     */
+    let article: (PushArticle & RevisableArticle) | null = null
+    let readError: string | null = null
+    try {
+      article = (await freshClient.fetch(WEBHOOK_ARTICLE_QUERY, {
+        slug: body.slug,
+        section: body.section,
+      })) as (PushArticle & RevisableArticle) | null
+    } catch (error) {
+      readError = error instanceof Error ? error.message : 'read failed'
+    }
+
+    /**
+     * A read that failed or came back empty must never cost us a ping.
+     * Without contentUpdatedAt we cannot tell a revision from an automated
+     * edit, so fall back to the old behaviour and ping what the payload
+     * describes. Over-pinging is the cheaper mistake.
+     */
+    const plan = article
+      ? pingPlan(article)
+      : { urls: urlsFor(body), reason: readError ?? 'article not found; pinged from webhook payload' }
+
+    if (plan.urls.length === 0) {
+      return NextResponse.json({ skipped: true, reason: plan.reason })
+    }
+
+    const result = await submitToIndexNow(plan.urls)
 
     // Never let a push failure fail the ping. IndexNow is the job this route
     // is configured for; the push is a passenger.
     let push: Awaited<ReturnType<typeof sendArticlePush>> | { sent: false; reason: string }
     try {
-      const article = (await freshClient.fetch(PUSH_ARTICLE_QUERY, {
-        slug: body.slug,
-        section: body.section,
-      })) as PushArticle | null
       push = article
         ? await sendArticlePush(article)
-        : { sent: false as const, reason: 'article not found' }
+        : { sent: false as const, reason: readError ?? 'article not found' }
     } catch (error) {
       push = { sent: false as const, reason: error instanceof Error ? error.message : 'push failed' }
     }
 
-    return NextResponse.json({ ...result, push })
+    return NextResponse.json({ ...result, reason: plan.reason, push })
   } catch (error) {
     return new Response(error instanceof Error ? error.message : 'Unknown error', { status: 500 })
   }

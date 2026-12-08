@@ -707,17 +707,22 @@ export const ARTICLE_EXTRAS_QUERY = defineQuery(/* groq */ `
  * the same pages so the ones already in the index drop back out. Change both.
  */
 /**
- * What a push notification needs about an article, by slug.
+ * Everything /api/indexnow needs about an article, by slug.
  *
- * Read back by /api/indexnow after the Sanity webhook fires, because that
- * webhook's projection carries only the fields IndexNow needs and changing it
- * means editing the webhook by hand in sanity.io/manage.
+ * Read back after the Sanity webhook fires, because that webhook's projection
+ * carries only a handful of fields and changing it means editing the webhook
+ * by hand in sanity.io/manage - a step that would be silently skipped.
  *
- * Not a defineQuery: its result is cast to PushArticle at the call site, and
- * leaving it out of the generated types keeps this file's other query types
- * from going stale the next time someone edits it without running typegen.
+ * Serves both jobs that route does. The push needs the headline, deck and
+ * image; the IndexNow ping needs contentUpdatedAt to tell a human revision
+ * from an automated edit (see pingPlan in lib/indexnow.ts). One read, because
+ * both decisions are about the same article at the same moment.
+ *
+ * Not a defineQuery: its result is cast at the call site, and leaving it out
+ * of the generated types keeps this file's other query types from going stale
+ * the next time someone edits it without running typegen.
  */
-export const PUSH_ARTICLE_QUERY = /* groq */ `
+export const WEBHOOK_ARTICLE_QUERY = /* groq */ `
   *[_type == "article" && slug.current == $slug && section->slug.current == $section][0]{
     _id,
     "slug": slug.current,
@@ -725,6 +730,7 @@ export const PUSH_ARTICLE_QUERY = /* groq */ `
     title,
     deck,
     publishedAt,
+    contentUpdatedAt,
     "noIndex": seo.noIndex,
     retracted,
     "image": coalesce(heroExternal.url, hero.asset->url)
@@ -736,7 +742,7 @@ export const PUSH_ARTICLE_QUERY = /* groq */ `
  *
  * Returns them in whatever order Sanity likes; the caller re-sorts to the
  * ranking it asked for. Not a defineQuery for the same reason as
- * PUSH_ARTICLE_QUERY: its result is cast at the call site, so leaving it out
+ * WEBHOOK_ARTICLE_QUERY: its result is cast at the call site, so leaving it out
  * of typegen keeps the other queries' generated types from going stale when
  * someone edits this one without re-running it.
  */
@@ -751,7 +757,7 @@ export const CARDS_BY_IDS_QUERY = /* groq */ `
  * the cluster pages beneath it and the reporting that belongs to it. Returns
  * nulls for an ordinary article, which is how the page tells the two apart.
  *
- * Not a defineQuery, for the same reason as PUSH_ARTICLE_QUERY: the result is
+ * Not a defineQuery, for the same reason as WEBHOOK_ARTICLE_QUERY: the result is
  * cast to PillarData at the call site, so adding the pillar fields did not
  * make every other generated query type stale.
  *
