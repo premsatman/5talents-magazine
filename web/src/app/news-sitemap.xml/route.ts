@@ -1,10 +1,14 @@
 import { freshClient } from '@/sanity/client'
 import { NEWS_SITEMAP_QUERY } from '@/sanity/queries'
 import { absoluteUrl, siteName } from '@/lib/site'
-import { isSectionSlug } from '@/lib/sections'
+import { isNewsPiece, isSectionSlug } from '@/lib/sections'
 
 /**
  * Google News sitemap.
+ *
+ * Holds only news pieces - isNewsPiece decides, and the article page's
+ * structured data asks the same function, so a URL is never called news here
+ * and an Article there. Pillars and clusters are reference pages and stay out.
  *
  * Separate from sitemap.xml on purpose. Google asks that a news sitemap hold
  * only articles published in the last two days, and reads the title and
@@ -23,6 +27,7 @@ type Row = {
   slug?: string | null
   section?: string | null
   publishedAt?: string | null
+  pageRole?: string | null
 }
 
 function escapeXml(value: string) {
@@ -39,7 +44,17 @@ export async function GET() {
   const rows = ((await freshClient.fetch(NEWS_SITEMAP_QUERY, { since })) ?? []) as Row[]
 
   const urls = rows
-    .filter((a) => a.slug && a.title && a.publishedAt && a.section && isSectionSlug(a.section))
+    .filter(
+      (a) =>
+        a.slug &&
+        a.title &&
+        a.publishedAt &&
+        a.section &&
+        isSectionSlug(a.section) &&
+        // Same test the page's structured data uses, so the sitemap and the
+        // JSON-LD can never say different things about the same URL.
+        isNewsPiece(a.section, a.pageRole),
+    )
     .map(
       (a) => `  <url>
     <loc>${absoluteUrl(`/${a.section}/${a.slug}`)}</loc>

@@ -58,3 +58,26 @@ export const RESERVED_SLUGS = new Set([
 export function isSectionSlug(value: string): value is SectionSlug {
   return (SECTION_SLUGS as readonly string[]).includes(value)
 }
+
+/**
+ * Is this piece news, for Google's purposes?
+ *
+ * One answer, used by two places that must never disagree: the news sitemap
+ * and the NewsArticle structured data on the page. Before this they were
+ * decided separately - the sitemap took everything published in the window,
+ * the markup took `current` and `screen` only - so a Faith news report went
+ * into the news sitemap while its own JSON-LD called itself an Article.
+ *
+ * Pillars and clusters are excluded whatever section they sit in. They are
+ * evergreen reference pages that happen to have a publication date; feeding a
+ * 1,600-word country guide into a news sitemap tells Google something untrue
+ * about what this site publishes.
+ */
+export function isNewsPiece(
+  section: string | null | undefined,
+  pageRole: string | null | undefined,
+): boolean {
+  if (!section || !isSectionSlug(section)) return false
+  if (pageRole === 'pillar' || pageRole === 'cluster') return false
+  return true
+}

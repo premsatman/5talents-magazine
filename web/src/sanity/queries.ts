@@ -669,9 +669,10 @@ export const SECTION_FEED_QUERY = defineQuery(/* groq */ `
  * catalogue. See src/app/news-sitemap.xml/route.ts.
  */
 export const NEWS_SITEMAP_QUERY = defineQuery(/* groq */ `
-  *[${live} && seo.noIndex != true && publishedAt > $since && defined(section->slug.current)]
+  *[${live} && seo.noIndex != true && publishedAt > $since && defined(section->slug.current)
+    && !(pageRole in ["pillar", "cluster"])]
   | order(publishedAt desc)[0...1000]{
-    title, "slug": slug.current, "section": section->slug.current, publishedAt
+    title, "slug": slug.current, "section": section->slug.current, publishedAt, pageRole
   }
 `)
 
@@ -686,6 +687,7 @@ export const ARTICLE_EXTRAS_QUERY = defineQuery(/* groq */ `
     _updatedAt,
     contentUpdatedAt,
     licence,
+    pageRole,
     sources[]{ _key, title, publisher, url },
     findThem {
       name, note, paid, website, tickets, appAndroid, appIos,

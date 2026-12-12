@@ -17,7 +17,7 @@ import {
 import { urlFor, imgAlt, imgBlur, imgCaption } from '@/sanity/image'
 import { cloudinaryUrl } from '@/sanity/media'
 import { clean } from '@/sanity/stega'
-import { isSectionSlug } from '@/lib/sections'
+import { isNewsPiece, isSectionSlug } from '@/lib/sections'
 import { readingTimeLabel } from '@/lib/reading-time'
 import { absoluteUrl, articleHref, siteName } from '@/lib/site'
 import { formatDate, formatMonth, joinNames } from '@/lib/format'
@@ -289,6 +289,7 @@ export default async function ArticlePage(props: Props) {
     _updatedAt?: string | null
     contentUpdatedAt?: string | null
     licence?: string | null
+    pageRole?: string | null
     sources?: (Source | null)[] | null
     findThem?: FindThemData
   } | null
@@ -310,10 +311,12 @@ export default async function ArticlePage(props: Props) {
       ? revisedAt
       : article.publishedAt
 
-  // The daily stream and Screen coverage are news; everything else is a
-  // magazine feature. Google treats NewsArticle as a subtype of Article, so
+  // Decided by the same helper the news sitemap uses. Previously this was
+  // `current` or `screen` only, while the sitemap took every section - so a
+  // Faith news report was listed as news in one place and as a plain Article
+  // in the other. Google treats NewsArticle as a subtype of Article, so
   // nothing is lost where it does not apply.
-  const isNews = section === 'current' || section === 'screen'
+  const isNews = isNewsPiece(section, extras?.pageRole)
 
   const jsonLd = {
     '@context': 'https://schema.org',
