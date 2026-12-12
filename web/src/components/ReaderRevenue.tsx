@@ -19,10 +19,12 @@ import Script from 'next/script'
  *      local runs never register impressions against the publication or show
  *      prompts while you are editing.
  *
- * Article pages only. The init call declares the page a NewsArticle, which is
- * true of [section]/[slug] and of nothing else on the site; putting it in the
- * root layout would tell Google the homepage and the policy pages are articles.
- * Keep it out of layout.tsx.
+ * News pieces only. The init call declares the page a NewsArticle, so the
+ * article page renders this behind isNewsPiece() - the same test the JSON-LD
+ * and the news sitemap use. Pillars and clusters live at [section]/[slug] too
+ * and are reference pages, not news. Putting this in the root layout would
+ * tell Google the homepage and the policy pages are articles as well. Keep it
+ * out of layout.tsx.
  *
  * Which prompts actually appear is controlled in Publisher Center under Reader
  * funnels, not here. Before switching the newsletter sign-up funnel on, read

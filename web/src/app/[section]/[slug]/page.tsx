@@ -695,7 +695,12 @@ export default async function ArticlePage(props: Props) {
 
       <SiteFooter />
 
-      <ReaderRevenue />
+      {/*
+        News pieces only. The init call inside declares the page a NewsArticle,
+        and a pillar or cluster is a reference page - the same distinction the
+        JSON-LD above and the news sitemap now make, so all three agree.
+      */}
+      {isNews ? <ReaderRevenue /> : null}
 
       <script
         type="application/ld+json"
